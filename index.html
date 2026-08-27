@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f7f5">
+<title>PocketBooks V5</title>
+<style>
+:root{
+  --bg:#f7f7f5;--card:#fff;--soft:#f1f1ee;--border:#e5e5df;
+  --text:#202327;--muted:#7b8087;--accent:#d9892b;--accentSoft:#fbf2e7;
+  --green:#4c9164;--red:#bf5555;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#efefeb;color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;min-height:100vh;padding:18px 10px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.phone{width:min(100%,430px);min-height:920px;background:var(--bg);border:1px solid var(--border);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 18px 55px rgba(31,35,40,.1)}
+.status{min-height:42px;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;font-size:11px;font-weight:700;gap:10px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.72);backdrop-filter:blur(12px)}
+.screen{display:none;padding:10px 20px 116px}.screen.active{display:block}
+.top{display:flex;justify-content:space-between;align-items:center;margin:12px 0 22px}
+.eyebrow{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.1px}
+h1{margin:4px 0 0;font-size:31px;line-height:1.08;letter-spacing:-.9px}
+h2{font-size:18px;margin:0}
+.round{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px;margin-bottom:13px}
+.muted{color:var(--muted)}.tiny{font-size:10px}.small{font-size:12px}.label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;margin:20px 0 8px}
+.btn{min-height:42px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;font-weight:700;padding:10px 13px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.soft{background:var(--accentSoft);border-color:#edd7bb;color:#9d5c10}.btn:disabled{opacity:.42;cursor:not-allowed}
+.row{display:flex;align-items:center;gap:9px}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.wide{width:100%}
+input[type=text],select,textarea{width:100%;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--card);padding:11px 12px;color:var(--text);outline:none;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.continue{display:flex;align-items:center;gap:13px;padding:14px}
+.cover{width:67px;height:86px;border-radius:10px;background:#e7e2d8;display:grid;place-items:center;font-size:28px;flex:0 0 auto}
+.title{font-weight:800;font-size:15px}.meta{font-size:10px;color:var(--muted);margin-top:4px}
+.progress{height:5px;background:var(--soft);border-radius:20px;overflow:hidden;margin-top:10px}.progress>div{height:100%;background:var(--accent);width:34%}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.quick button{border:1px solid var(--border);background:var(--card);border-radius:13px;padding:12px 5px;color:var(--text);min-height:82px}
+.quick .icon{display:block;font-size:23px;margin-bottom:7px}.quick .name{font-size:10px;font-weight:800}
+.search{display:flex;gap:9px}.search input{flex:1}
+.library-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}.library-item:first-child{border-top:0}
+.scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.scan-action{display:block;border:1px solid var(--border);background:var(--card);border-radius:14px;padding:17px 12px;min-height:110px}.scan-action b{display:block;font-size:13px;margin-top:8px}.scan-action span{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}
+.preview{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.thumb{aspect-ratio:3/4;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--soft);position:relative}.thumb img{width:100%;height:100%;object-fit:cover}.thumb i{position:absolute;bottom:5px;left:5px;font-style:normal;background:rgba(0,0,0,.6);color:white;padding:3px 6px;border-radius:6px;font-size:9px}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:3px}.mode-tabs button{border:0;border-radius:10px;background:transparent;min-height:38px;font-size:11px;font-weight:700}.mode-tabs button.active{background:var(--card);color:var(--accent)}
+.player-cover{width:205px;height:265px;margin:5px auto 22px;border-radius:15px;background:#e7e2d8;display:grid;place-items:center;font-size:70px}
+.player-title{text-align:center;font-size:20px;font-weight:800}.player-sub{text-align:center;font-size:11px;color:var(--muted);margin-top:5px}
+.controls{display:flex;justify-content:center;align-items:center;gap:25px;margin:22px 0}.play{width:65px;height:65px;border-radius:50%;border:0;background:var(--accent);color:white;font-size:24px}.skip{border:0;background:transparent;font-weight:800;color:var(--text)}
+.speed{display:flex;gap:7px;overflow:auto;padding-bottom:4px}.speed button{white-space:nowrap}
+.study-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.study-card{border:1px solid var(--border);background:var(--card);border-radius:14px;padding:13px;min-height:105px}.study-card span{font-size:22px}.study-card b{display:block;margin-top:8px;font-size:12px}.study-card p{margin:4px 0 0;font-size:9px;color:var(--muted);line-height:1.4}
+.notes-toolbar{display:flex;gap:6px;overflow:auto}.notes-toolbar button{white-space:nowrap}
+.note{border-top:1px solid var(--border);padding:12px 0}.note:first-child{border-top:0}.note b{font-size:12px}.note p{font-size:11px;line-height:1.45;margin:5px 0 0}
+.review{border-left:3px solid var(--accent)}
+.badge{display:inline-flex;padding:4px 7px;border-radius:99px;background:var(--accentSoft);color:#95590f;font-size:9px;font-weight:800}
+.nav{position:absolute;bottom:12px;left:14px;right:14px;height:72px;background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:20px;display:flex;align-items:center;justify-content:space-around;backdrop-filter:blur(15px);z-index:20}
+.nav-item{border:0;background:transparent;color:var(--muted);min-width:56px;font-size:9px;font-weight:700}.nav-item span{display:block;font-size:18px;margin-bottom:4px}.nav-item.active{color:var(--accent)}
+.save{position:absolute;right:18px;bottom:94px;border:1px solid var(--border);background:rgba(255,255,255,.97);border-radius:99px;padding:6px 9px;font-size:9px;color:var(--muted);z-index:19}.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:5px}
+.toast{position:absolute;left:20px;right:20px;bottom:95px;background:#25282c;color:white;border-radius:12px;padding:11px;font-size:11px;display:none;z-index:30}.toast.show{display:block}
+@media(max-width:460px){body{padding:0}.phone{width:100%;min-height:100vh;border-radius:0;border:0}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<div class="phone">
+<div class="status">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <span id="liveTime">--:--</span>
+        <span id="liveDate" class="muted tiny">---</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;min-width:0">
+        <span id="networkIcon">●</span>
+        <span id="networkText">Checking…</span>
+        <span id="batteryText">🔋 --%</span>
+      </div>
+    </div>
+
+<!-- SCAN / HOME -->
+<main class="screen active" id="scan">
+  <div class="top"><div><div class="eyebrow">POCKETBOOKS</div><h1>Home</h1></div><button class="round" id="searchShortcut">⌕</button></div>
+
+  <div class="card" style="padding:12px 14px">
+    <div class="between">
+      <div>
+        <div class="eyebrow">LIVE STATUS</div>
+        <div class="small" id="systemStatusText" style="margin-top:4px">Connecting…</div>
+      </div>
+      <span class="badge" id="syncBadge">LIVE</span>
+    </div>
+    <div class="meta" id="systemDetails" style="margin-top:6px">Time, date, connection, battery, and app sync update automatically.</div>
+  </div>
+
+  <div class="label">CONTINUE LISTENING</div>
+  <div class="card continue" id="continueCard">
+    <div class="cover">🎧</div>
+    <div style="flex:1;min-width:0">
+      <div class="title" id="continueTitle">Intermediate Microeconomics</div>
+      <div class="meta" id="continueMeta">Chapter 4 · 34 min left</div>
+      <div class="progress"><div id="continueProgress"></div></div>
+      <button class="btn soft" id="continueBtn" style="margin-top:10px">▶ Continue</button>
+    </div>
+  </div>
+
+  <div class="label">QUICK ACTIONS</div>
+  <div class="quick">
+    <button data-go="scan"><span class="icon">📷</span><span class="name">Scan</span></button>
+    <button data-go="listen"><span class="icon">🎧</span><span class="name">Listen</span></button>
+    <button data-go="study"><span class="icon">🧠</span><span class="name">Study</span></button>
+    <button data-go="notes"><span class="icon">📝</span><span class="name">Notes</span></button>
+  </div>
+
+  <div class="label">ADD MATERIAL</div>
+  <div class="scan-actions">
+    <label class="scan-action"><input id="cameraInput" type="file" accept="image/*" capture="environment" multiple hidden><span style="font-size:27px">📷</span><b>Scan pages</b><span>Textbooks, notes, worksheets, slides.</span></label>
+    <label class="scan-action"><input id="photoInput" type="file" accept="image/*" multiple hidden><span style="font-size:27px">🖼️</span><b>Add photos</b><span>Import page photos from your phone.</span></label>
+    <label class="scan-action"><input id="docInput" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden><span style="font-size:27px">📄</span><b>PDF / EPUB</b><span>Add a complete document or ebook.</span></label>
+    <button class="scan-action" id="batchBtn"><span style="font-size:27px">▣</span><b>Batch scan</b><span>Keep adding pages to the same section.</span></button>
+  </div>
+
+  <div id="scanPanel" style="display:none">
+    <div class="label">CURRENT SCAN</div>
+    <div class="card">
+      <div class="between"><div><b id="scanName">Scanned section</b><div class="meta" id="pageCount">0 pages</div></div><button class="btn" id="clearScan">Clear</button></div>
+      <div class="preview" id="preview" style="margin-top:12px"></div>
+      <button class="btn primary wide" id="analyzeBtn" style="margin-top:12px">Extract text + organize</button>
+      <div class="meta" id="scanStatus" style="margin-top:8px">Autosaves while you work.</div>
+    </div>
+  </div>
+
+  <div class="label">SEARCH EVERYTHING</div>
+  <div class="search"><input id="globalSearch" type="text" placeholder="Search scans, notes, books…"><button class="btn" id="searchBtn">Search</button></div>
+  <div id="searchResults"></div>
+
+  <div class="label">YOUR LIBRARY</div>
+  <div class="card" id="libraryList">
+    <div class="library-item"><div class="cover" style="width:50px;height:64px;font-size:20px">📚</div><div><div class="title">Intermediate Microeconomics</div><div class="meta">Recently opened · Chapter 4</div></div></div>
+  </div>
+</main>
+
+<!-- LISTEN -->
+<main class="screen" id="listen">
+  <button class="btn home-return" data-home="true" style="margin:4px 0 10px">⌂ Home</button>
+  <div class="top"><div><div class="eyebrow">LISTEN</div><h1>Now playing</h1></div><button class="round" id="sleepBtn">☾</button></div>
+
+  <div class="mode-tabs"><button class="active" data-mode="read">Read Document</button><button data-mode="tutor">Study Listen</button></div>
+  <div class="player-cover">🎧</div>
+  <div class="player-title" id="playerTitle">Your latest study section</div>
+  <div class="player-sub" id="playerSub">PocketBooks · Chapter 1</div>
+  <div class="progress"><div id="listenProgress" style="width:18%"></div></div>
+  <div class="between tiny muted" style="margin-top:7px"><span id="listenTime">0:00</span><span>remaining</span></div>
+  <div class="controls"><button class="skip" id="backBtn">↶ 15</button><button class="play" id="playBtn">▶</button><button class="skip" id="forwardBtn">15 ↷</button></div>
+
+  <div class="label">SPEED</div>
+  <div class="speed" id="speedRow">
+    <button class="btn">0.5×</button><button class="btn">0.75×</button><button class="btn soft">1×</button><button class="btn">1.25×</button><button class="btn">1.5×</button><button class="btn">2×</button><button class="btn">3×</button>
+  </div>
+
+  <div class="label">VOICE</div>
+  <select id="voiceSelect"></select>
+
+  <div class="label">CURRENT TEXT</div>
+  <div class="card small" id="spokenText" style="line-height:1.65">Scan or upload material to listen. In Study Listen Mode, PocketBooks explains the key ideas instead of reading every word.</div>
+
+  <div class="label">PLAYBACK</div>
+  <div class="card">
+    <div class="between"><span class="small">Offline audio</span><span class="badge">Ready after generation</span></div>
+    <div class="between" style="margin-top:13px"><span class="small">Sleep timer</span><select id="sleepSelect" style="width:125px"><option>Off</option><option>15 min</option><option>30 min</option><option>45 min</option><option>60 min</option></select></div>
+    <div class="between" style="margin-top:13px"><span class="small">Background playback</span><span class="muted tiny">Supported in native build</span></div>
+  </div>
+</main>
+
+<!-- STUDY -->
+<main class="screen" id="study">
+  <button class="btn home-return" data-home="true" style="margin:4px 0 10px">⌂ Home</button>
+  <div class="top"><div><div class="eyebrow">STUDY</div><h1>Learn the material</h1></div><button class="round" id="reviewShortcut">↻</button></div>
+
+  <div class="card review">
+    <div class="between"><div><span class="badge">REVIEW</span><div class="title" style="margin-top:8px">Focus on weak areas</div><div class="meta">PocketBooks remembers what you miss.</div></div><button class="btn soft" id="startReview">Start</button></div>
+  </div>
+
+  <div class="study-grid">
+    <button class="study-card" data-study="summary"><span>✦</span><b>Summary</b><p>Chapter in plain language.</p></button>
+    <button class="study-card" data-study="concepts"><span>🧠</span><b>Key concepts</b><p>The ideas you need to know.</p></button>
+    <button class="study-card" data-study="flashcards"><span>◫</span><b>Flashcards</b><p>Recall important terms.</p></button>
+    <button class="study-card" data-study="quiz"><span>✓</span><b>Practice quiz</b><p>Multiple choice + true/false.</p></button>
+    <button class="study-card" data-study="test"><span>📝</span><b>Practice test</b><p>A longer mixed assessment.</p></button>
+    <button class="study-card" data-study="simple"><span>💡</span><b>Explain simply</b><p>Break down a hard idea.</p></button>
+    <button class="study-card" data-study="depth"><span>↗</span><b>Explain in depth</b><p>Go deeper with examples.</p></button>
+    <button class="study-card" data-study="tutor"><span>💬</span><b>AI Tutor</b><p>Ask about your exact material.</p></button>
+  </div>
+
+  <div class="label">STUDY OUTPUT</div>
+  <div class="card" id="studyOutput"><div class="muted small">Choose a study tool above. It will use your scanned or uploaded material as the source.</div></div>
+
+  <div class="label">PROGRESS</div>
+  <div class="card">
+    <div class="between"><span class="small">Study streak</span><b id="streak">1 day</b></div>
+    <div class="between" style="margin-top:11px"><span class="small">Concepts mastered</span><b id="mastered">0</b></div>
+    <div class="between" style="margin-top:11px"><span class="small">Needs review</span><b id="weakCount">0</b></div>
+  </div>
+</main>
+
+<!-- NOTES -->
+<main class="screen" id="notes">
+  <button class="btn home-return" data-home="true" style="margin:4px 0 10px">⌂ Home</button>
+  <div class="top"><div><div class="eyebrow">NOTES</div><h1>Your notes</h1></div><button class="round" id="newNoteBtn">＋</button></div>
+
+  <div class="notes-toolbar">
+    <button class="btn soft" data-note-action="highlight">Highlight</button>
+    <button class="btn" data-note-action="note">Note</button>
+    <button class="btn" data-note-action="flashcard">Flashcard</button>
+    <button class="btn" data-note-action="ask">Ask AI</button>
+    <button class="btn" data-note-action="important">Important</button>
+  </div>
+
+  <div class="label">QUICK NOTE</div>
+  <div class="card">
+    <textarea id="noteInput" placeholder="Write something you want to remember…"></textarea>
+    <div class="between" style="margin-top:9px"><span class="tiny muted">Linked to your current study section</span><button class="btn primary" id="saveNoteBtn">Save note</button></div>
+  </div>
+
+  <div class="label">VOICE NOTES</div>
+  <div class="card"><div class="between"><div><div class="title">Add a voice note</div><div class="meta">Native app: pause playback, record note, resume.</div></div><button class="btn" disabled>🎙️ Record</button></div></div>
+
+  <div class="label">KEY NOTES</div>
+  <div class="card" id="keyNotes"><div class="muted small">Important notes from each chapter will collect here automatically.</div></div>
+
+  <div class="label">ALL NOTES</div>
+  <div class="card" id="notesList"><div class="muted small">No notes yet.</div></div>
+</main>
+
+
+<!-- CLASSES -->
+<main class="screen" id="classes">
+  <button class="btn home-return" data-home="true" style="margin:4px 0 10px">⌂ Home</button>
+  <div class="top">
+    <div><div class="eyebrow">CLASSES</div><h1>Your classes</h1></div>
+    <button class="round" id="addClassBtn">＋</button>
+  </div>
+
+  <div class="card">
+    <div class="small muted">Create one page for each class. Scans, notes, study material, and listening progress stay labeled with that class.</div>
+  </div>
+
+  <div id="classList"></div>
+
+  <div id="classDetail" style="display:none">
+    <div class="between" style="margin:18px 0 10px">
+      <button class="btn" id="backClassesBtn">← Classes</button>
+      <button class="btn" id="editClassBtn">Edit label</button>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">CLASS PAGE</div>
+      <h2 id="classTitle" style="margin-top:5px">Class</h2>
+      <div class="meta" id="classSubtitle">0 notes · 0 scans</div>
+    </div>
+
+    <div class="label">QUICK ACTIONS</div>
+    <div class="quick">
+      <button id="classScanBtn"><span class="icon">📷</span><span class="name">Scan</span></button>
+      <button id="classListenBtn"><span class="icon">🎧</span><span class="name">Listen</span></button>
+      <button id="classStudyBtn"><span class="icon">🧠</span><span class="name">Study</span></button>
+      <button id="classNoteBtn"><span class="icon">📝</span><span class="name">Note</span></button>
+    </div>
+
+    <div class="label">CLASS NOTES</div>
+    <div class="card">
+      <textarea id="classNoteInput" placeholder="Write a note for this class…"></textarea>
+      <div class="between" style="margin-top:9px">
+        <span class="tiny muted">Saved only under this class</span>
+        <button class="btn primary" id="saveClassNoteBtn">Save note</button>
+      </div>
+    </div>
+    <div class="card" id="classNotesList"><div class="muted small">No notes for this class yet.</div></div>
+
+    <div class="label">CLASS MATERIAL</div>
+    <div class="card" id="classMaterialList"><div class="muted small">No scanned or uploaded material for this class yet.</div></div>
+  </div>
+</main>
+
+<div class="save"><span class="dot"></span><span id="saveText">Saved</span></div>
+<div class="toast" id="toast"></div>
+<nav class="nav">
+  <button class="nav-item active" data-screen="scan"><span>⌂</span>Home</button>
+  <button class="nav-item" data-screen="listen"><span>🎧</span>Listen</button>
+  <button class="nav-item" data-screen="study"><span>🧠</span>Study</button>
+  <button class="nav-item" data-screen="notes"><span>📝</span>Notes</button>
+  <button class="nav-item" data-screen="classes"><span>🎓</span>Classes</button>
+</nav>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SAVE_KEY='pocketbooks-v5';
+const state={
+  pages:[],pageSnapshots:[],text:'',summary:'',notes:[],keyNotes:[],library:[],
+  selectedVoice:'',speed:1,listenMode:'read',position:0,weak:[],mastered:0,streak:1,
+  currentTitle:'Your latest study section',studyCache:{},
+  classes:[
+    {id:'econ410',label:'Intermediate Microeconomics',notes:[],material:[]},
+    {id:'econ427',label:'Economic Forecasting',notes:[],material:[]},
+    {id:'econ326',label:'Applied Econometrics II',notes:[],material:[]},
+    {id:'ism324',label:'Database Management',notes:[],material:[]}
+  ],
+  activeClassId:'econ410'
+};
+let saveTimer=null, speaking=false, utterance=null;
+
+function toast(m){$('toast').textContent=m;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function go(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.screen===name))}
+document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=>go(n.dataset.screen)));
+document.querySelectorAll('[data-home="true"]').forEach(b=>b.addEventListener('click',()=>{go('scan');window.scrollTo({top:0,behavior:'smooth'})}));
+document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+$('continueBtn').addEventListener('click',()=>go('listen'));
+
+function scheduleSave(){clearTimeout(saveTimer);$('saveText').textContent='Saving…';saveTimer=setTimeout(save,350)}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({...state,pages:[]}));$('saveText').textContent='Saved'}catch(e){$('saveText').textContent='Save failed'}}
+function restore(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return;
+    Object.assign(state,s,{pages:[]});
+    renderPages();renderLibrary();renderNotes();updateProgress();
+    if(state.text){$('spokenText').textContent=state.text.slice(0,1200);$('scanPanel').style.display='block'}
+  }catch(e){}
+}
+window.addEventListener('beforeunload',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+
+
+function activeClass(){
+  return state.classes.find(c=>c.id===state.activeClassId)||state.classes[0]||null;
+}
+
+function renderClasses(){
+  const list=$('classList');
+  if(!list)return;
+  if(!$('classDetail').style.display || $('classDetail').style.display==='none'){
+    list.style.display='block';
+  }
+  list.innerHTML=state.classes.length?state.classes.map(c=>`
+    <button class="card wide" data-class-id="${c.id}" style="text-align:left">
+      <div class="between">
+        <div style="min-width:0">
+          <div class="title">${escapeHtml(c.label)}</div>
+          <div class="meta">${c.notes?.length||0} notes · ${c.material?.length||0} items</div>
+        </div>
+        <span class="badge">CLASS</span>
+      </div>
+    </button>`).join(''):'<div class="card muted small">No classes yet.</div>';
+  list.querySelectorAll('[data-class-id]').forEach(b=>b.addEventListener('click',()=>openClass(b.dataset.classId)));
+}
+
+function openClass(id){
+  state.activeClassId=id;
+  $('classList').style.display='none';
+  $('classDetail').style.display='block';
+  renderClassDetail();
+  scheduleSave();
+}
+
+function renderClassDetail(){
+  const c=activeClass();if(!c)return;
+  $('classTitle').textContent=c.label;
+  $('classSubtitle').textContent=`${c.notes?.length||0} notes · ${c.material?.length||0} scans/uploads`;
+  $('classNotesList').innerHTML=c.notes?.length?c.notes.map(n=>`
+    <div class="note">
+      <div class="between"><b>${escapeHtml(c.label)}</b><span class="badge">NOTE</span></div>
+      <p>${escapeHtml(n.text)}</p>
+    </div>`).join(''):'<div class="muted small">No notes for this class yet.</div>';
+  $('classMaterialList').innerHTML=c.material?.length?c.material.map(m=>`
+    <div class="library-item">
+      <div class="cover" style="width:46px;height:58px;font-size:18px">${m.type==='Scan'?'📷':'📄'}</div>
+      <div>
+        <div class="title">${escapeHtml(m.title)}</div>
+        <div class="meta">${escapeHtml(c.label)} · ${escapeHtml(m.type)}</div>
+      </div>
+    </div>`).join(''):'<div class="muted small">No scanned or uploaded material for this class yet.</div>';
+}
+
+$('addClassBtn')?.addEventListener('click',()=>{
+  const label=prompt('Class name or label (example: ECON 410 — Intermediate Microeconomics)');
+  if(!label?.trim())return;
+  state.classes.push({id:'class-'+Date.now(),label:label.trim(),notes:[],material:[]});
+  renderClasses();scheduleSave();toast('Class added');
+});
+
+$('backClassesBtn')?.addEventListener('click',()=>{
+  $('classDetail').style.display='none';
+  $('classList').style.display='block';
+  renderClasses();
+});
+
+$('editClassBtn')?.addEventListener('click',()=>{
+  const c=activeClass();if(!c)return;
+  const label=prompt('Edit class label',c.label);
+  if(!label?.trim())return;
+  c.label=label.trim();renderClassDetail();renderClasses();scheduleSave();
+});
+
+$('saveClassNoteBtn')?.addEventListener('click',()=>{
+  const c=activeClass(),text=$('classNoteInput').value.trim();
+  if(!c||!text)return;
+  c.notes=c.notes||[];
+  c.notes.unshift({id:Date.now(),text});
+  state.notes.unshift({id:Date.now(),text,source:c.label,type:'class-note',classId:c.id});
+  $('classNoteInput').value='';
+  renderClassDetail();renderNotes();scheduleSave();toast(`Note saved to ${c.label}`);
+});
+
+$('classScanBtn')?.addEventListener('click',()=>{go('scan');$('cameraInput').click()});
+$('classListenBtn')?.addEventListener('click',()=>go('listen'));
+$('classStudyBtn')?.addEventListener('click',()=>go('study'));
+$('classNoteBtn')?.addEventListener('click',()=>{go('notes');$('noteInput').focus()});
+
+
+function fileToData(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+async function shrink(file){
+  return new Promise((resolve,reject)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,900/img.width);c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);resolve(c.toDataURL('image/jpeg',.72))};img.onerror=reject;img.src=u})
+}
+async function addImages(files){
+  const arr=[...files].filter(f=>f.type.startsWith('image/'));if(!arr.length)return;
+  state.pages.push(...arr);for(const f of arr)state.pageSnapshots.push(await shrink(f));
+  state.pageSnapshots=state.pageSnapshots.slice(-30);$('scanPanel').style.display='block';renderPages();scheduleSave()
+}
+$('cameraInput').addEventListener('change',e=>addImages(e.target.files));$('photoInput').addEventListener('change',e=>addImages(e.target.files));
+$('batchBtn').addEventListener('click',()=>{$('cameraInput').click();toast('Batch mode: keep adding pages to this section')});
+$('clearScan').addEventListener('click',()=>{state.pages=[];state.pageSnapshots=[];$('scanPanel').style.display='none';renderPages();scheduleSave()});
+
+function renderPages(){
+  $('preview').innerHTML='';state.pageSnapshots.forEach((src,i)=>{const d=document.createElement('div');d.className='thumb';d.innerHTML=`<img alt="Page ${i+1}" src="${src}"><i>${i+1}</i>`;$('preview').appendChild(d)});
+  $('pageCount').textContent=`${state.pageSnapshots.length} page${state.pageSnapshots.length===1?'':'s'}`;
+  if(state.pageSnapshots.length)$('scanPanel').style.display='block';
+}
+
+$('analyzeBtn').addEventListener('click',async()=>{
+  if(!state.pages.length && !state.pageSnapshots.length){toast('Add pages first');return}
+  $('analyzeBtn').disabled=true;$('scanStatus').textContent='Reading and organizing pages…';
+  try{
+    const images=state.pages.length?await Promise.all(state.pages.map(fileToData)):state.pageSnapshots;
+    const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images})});
+    const data=await r.json();if(!r.ok)throw new Error(data.error||'Could not analyze pages');
+    state.text=data.full_text||'';state.summary=data.notes?.bottom_line||'';
+    state.currentTitle=`Scanned section · ${images.length} pages`;
+    state.keyNotes=[
+      ...(data.notes?.key_ideas||[]),
+      ...(data.notes?.memorize||[]),
+      ...(data.notes?.test_worthy||[])
+    ].slice(0,15);
+    const classRef=activeClass();
+    const scanItem={id:Date.now(),title:state.currentTitle,type:'Scan',text:state.text,summary:state.summary,classId:classRef?.id||null,classLabel:classRef?.label||'Unassigned'};
+    state.library.unshift(scanItem);
+    if(classRef){classRef.material=classRef.material||[];classRef.material.unshift(scanItem)}
+    $('spokenText').textContent=state.text.slice(0,1200)||'No readable text found.';
+    $('scanStatus').textContent='Text extracted · study material ready';
+    renderLibrary();renderNotes();scheduleSave();toast('Ready to listen and study');
+  }catch(e){$('scanStatus').textContent='Could not analyze pages';toast(e.message)}
+  finally{$('analyzeBtn').disabled=false}
+});
+
+
+function cleanDocumentText(text=''){
+  return text.replace(/\u00ad/g,'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+}
+async function extractPdfText(file){
+  if(!window.pdfjsLib) throw new Error('PDF reader failed to load.');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const pdf=await window.pdfjsLib.getDocument({data:bytes}).promise;
+  const pages=[];
+  for(let i=1;i<=pdf.numPages;i++){
+    $('docImportText').textContent=`Reading page ${i} of ${pdf.numPages}…`;
+    $('docImportProgress').style.width=`${Math.round((i/pdf.numPages)*100)}%`;
+    const page=await pdf.getPage(i); const content=await page.getTextContent();
+    let pageText='',lastY=null;
+    for(const item of content.items){const y=item.transform?.[5]; if(lastY!==null&&Math.abs(y-lastY)>5) pageText+='\n'; pageText+=item.str+' '; lastY=y;}
+    pages.push(cleanDocumentText(pageText));
+  }
+  return cleanDocumentText(pages.join('\n\n'));
+}
+async function extractEpubText(file){
+  if(!window.JSZip) throw new Error('EPUB reader failed to load.');
+  const zip=await window.JSZip.loadAsync(await file.arrayBuffer());
+  const container=await zip.file('META-INF/container.xml')?.async('text'); if(!container) throw new Error('Invalid EPUB file.');
+  const cdoc=new DOMParser().parseFromString(container,'application/xml');
+  const rootfile=cdoc.querySelector('rootfile')?.getAttribute('full-path'); if(!rootfile) throw new Error('Could not find EPUB package.');
+  const opfText=await zip.file(rootfile)?.async('text'); if(!opfText) throw new Error('Could not read EPUB package.');
+  const opf=new DOMParser().parseFromString(opfText,'application/xml');
+  const base=rootfile.includes('/')?rootfile.slice(0,rootfile.lastIndexOf('/')+1):'';
+  const manifest={}; opf.querySelectorAll('manifest item').forEach(item=>{manifest[item.getAttribute('id')]={href:item.getAttribute('href')}});
+  const spine=[...opf.querySelectorAll('spine itemref')].map(x=>x.getAttribute('idref')); const sections=[];
+  for(let i=0;i<spine.length;i++){
+    $('docImportText').textContent=`Reading section ${i+1} of ${spine.length}…`; $('docImportProgress').style.width=`${Math.round(((i+1)/spine.length)*100)}%`;
+    const item=manifest[spine[i]]; if(!item?.href) continue; const path=decodeURIComponent(base+item.href.split('#')[0]);
+    const raw=await zip.file(path)?.async('text'); if(!raw) continue; const doc=new DOMParser().parseFromString(raw,'text/html');
+    doc.querySelectorAll('script,style,nav,svg').forEach(n=>n.remove());
+    const heading=cleanDocumentText(doc.querySelector('h1,h2,h3')?.textContent||''); const body=cleanDocumentText(doc.body?.innerText||doc.body?.textContent||'');
+    if(body.length<20) continue; sections.push(heading?`${heading}\n${body}`:body);
+  }
+  return cleanDocumentText(sections.join('\n\n'));
+}
+function makeDocumentSummary(text){return text.split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.length>35).slice(0,5).join(' ')}
+
+$('docInput').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const isEpub=f.name.toLowerCase().endsWith('.epub'); const classRef=activeClass();
+  $('docImportStatus').style.display='block'; $('docImportText').textContent=`Opening ${f.name}…`; $('docImportBadge').textContent='WORKING'; $('docImportProgress').style.width='3%';
+  try{
+    const extracted=isEpub?await extractEpubText(f):await extractPdfText(f);
+    if(!extracted||extracted.length<20) throw new Error('No readable text was found in this document.');
+    state.text=extracted; state.summary=makeDocumentSummary(extracted); state.position=0; state.currentTitle=f.name; state.scanHash=fastHash(extracted);
+    const item={id:Date.now(),title:f.name,type:isEpub?'EPUB':'PDF',text:extracted,summary:state.summary,classId:classRef?.id||null,classLabel:classRef?.label||'Unassigned'};
+    state.library.unshift(item); if(classRef){classRef.material=classRef.material||[];classRef.material.unshift(item)}
+    $('spokenText').textContent=extracted.slice(0,1200); $('playerTitle').textContent=f.name; $('playerSub').textContent=`${classRef?.label||'PocketBooks'} · ${isEpub?'EPUB':'PDF'}`; $('continueTitle').textContent=f.name; $('continueMeta').textContent=`${classRef?.label||'Unassigned'} · Ready to listen`; $('listenProgress').style.width='0%';
+    $('docImportText').textContent='Text extracted · ready to listen'; $('docImportBadge').textContent='READY'; $('docImportProgress').style.width='100%';
+    renderLibrary(); renderClasses(); renderClassDetail?.(); scheduleSave(); toast('Document is ready to read aloud'); setTimeout(()=>go('listen'),450);
+  }catch(err){console.error(err); $('docImportText').textContent=err.message||'Could not read document'; $('docImportBadge').textContent='FAILED'; $('docImportProgress').style.width='0%'; toast(err.message||'Could not read document')}
+  finally{e.target.value=''}
+});
+
+function renderLibrary(){
+  let base=`<div class="library-item"><div class="cover" style="width:50px;height:64px;font-size:20px">📚</div><div><div class="title">Intermediate Microeconomics</div><div class="meta">Recently opened · Chapter 4</div></div></div>`;
+  $('libraryList').innerHTML=base+state.library.slice(0,8).map(x=>`<div class="library-item"><div class="cover" style="width:50px;height:64px;font-size:20px">${x.type==='Scan'?'📷':'📄'}</div><div style="min-width:0"><div class="title">${escapeHtml(x.title)}</div><div class="meta">${escapeHtml(x.classLabel||'Unassigned')} · ${escapeHtml(x.type)} · Autosaved</div></div></div>`).join('');
+  $('continueTitle').textContent=state.currentTitle||'Intermediate Microeconomics';
+}
+
+$('searchBtn').addEventListener('click',searchAll);$('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchAll()});
+function searchAll(){
+  const q=$('globalSearch').value.trim().toLowerCase();if(!q){$('searchResults').innerHTML='';return}
+  const matches=[];
+  if(state.text.toLowerCase().includes(q))matches.push('Current scanned text');
+  state.notes.forEach(n=>{if(n.text.toLowerCase().includes(q))matches.push(`Note: ${n.text.slice(0,55)}`)});
+  state.library.forEach(x=>{if((x.title+' '+x.summary+' '+x.text).toLowerCase().includes(q))matches.push(x.title)});
+  $('searchResults').innerHTML=matches.length?`<div class="card" style="margin-top:10px">${matches.slice(0,8).map(m=>`<div class="small" style="padding:7px 0;border-top:1px solid var(--border)">${escapeHtml(m)}</div>`).join('')}</div>`:`<div class="meta" style="margin-top:8px">No matches.</div>`;
+}
+$('searchShortcut').addEventListener('click',()=>{$('globalSearch').focus();$('globalSearch').scrollIntoView({behavior:'smooth'})});
+
+function populateVoices(){
+  const vs=speechSynthesis.getVoices();$('voiceSelect').innerHTML='';
+  vs.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${v.name} · ${v.lang}`;if(v.name===state.selectedVoice)o.selected=true;$('voiceSelect').appendChild(o)})
+}
+populateVoices();speechSynthesis.onvoiceschanged=populateVoices;
+$('voiceSelect').addEventListener('change',()=>{const v=speechSynthesis.getVoices()[Number($('voiceSelect').value)];state.selectedVoice=v?.name||'';scheduleSave()});
+
+document.querySelectorAll('.mode-tabs button').forEach(b=>b.addEventListener('click',async()=>{
+  document.querySelectorAll('.mode-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.listenMode=b.dataset.mode;scheduleSave();
+  if(state.listenMode==='tutor' && state.text){
+    $('spokenText').textContent=state.summary||'Study Listen Mode will explain the important ideas in this section like a tutor.';
+  }else if(state.text)$('spokenText').textContent=state.text.slice(0,1200);
+}));
+
+function speak(){
+  if(speaking){speechSynthesis.cancel();speaking=false;$('playBtn').textContent='▶';return}
+  let text=state.listenMode==='tutor'?(state.summary||state.text):state.text;
+  if(!text){toast('Scan or upload something first');return}
+  utterance=new SpeechSynthesisUtterance(text.slice(state.position));
+  const vs=speechSynthesis.getVoices(),v=vs[Number($('voiceSelect').value)];if(v)utterance.voice=v;utterance.rate=state.speed;
+  utterance.onboundary=e=>{if(typeof e.charIndex==='number'){state.position=e.charIndex;const pct=Math.min(100,Math.round(e.charIndex/text.length*100));$('listenProgress').style.width=pct+'%'}};
+  utterance.onend=()=>{speaking=false;$('playBtn').textContent='▶';scheduleSave()};
+  speaking=true;$('playBtn').textContent='❚❚';speechSynthesis.speak(utterance)
+}
+$('playBtn').addEventListener('click',speak);$('backBtn').addEventListener('click',()=>{state.position=Math.max(0,state.position-120);scheduleSave()});$('forwardBtn').addEventListener('click',()=>{state.position+=120;scheduleSave()});
+document.querySelectorAll('#speedRow button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#speedRow button').forEach(x=>x.classList.remove('soft'));b.classList.add('soft');state.speed=parseFloat(b.textContent)||1;scheduleSave()}));
+$('sleepBtn').addEventListener('click',()=>toast('Choose a sleep timer below'));
+
+document.querySelectorAll('.study-card').forEach(b=>b.addEventListener('click',()=>runStudy(b.dataset.study)));
+async function runStudy(kind){
+  if(!state.text){$('studyOutput').innerHTML='<div class="muted small">Scan material first so Study can use it as the source.</div>';return}
+  const fallback={
+    summary:state.summary||'Your chapter summary will appear here.',
+    concepts:state.keyNotes.length?state.keyNotes.join(' • '):'Key concepts will appear here.',
+    flashcards:'Flashcards will be generated from definitions and key concepts.',
+    quiz:'Practice questions will be generated from your exact material.',
+    test:'A mixed practice test will combine multiple choice, true/false, and short answer.',
+    simple:state.summary||'Select a hard section and PocketBooks will explain it simply.',
+    depth:'PocketBooks will explain this material with more detail, relationships, and examples.',
+    tutor:'Ask: “I don’t understand this.” PocketBooks will answer from the uploaded material.'
+  };
+  $('studyOutput').innerHTML=`<b>${labelFor(kind)}</b><div class="small" style="margin-top:8px;line-height:1.6">${escapeHtml(fallback[kind])}</div>`;
+}
+function labelFor(k){return({summary:'Chapter Summary',concepts:'Key Concepts',flashcards:'Flashcards',quiz:'Practice Quiz',test:'Practice Test',simple:'Explain Simply',depth:'Explain in Depth',tutor:'AI Tutor'}[k]||'Study')}
+$('startReview').addEventListener('click',()=>{$('studyOutput').innerHTML=`<b>Review Session</b><div class="small" style="margin-top:8px">${state.weak.length?escapeHtml(state.weak.join(' • ')):'Complete quizzes and mark difficult concepts. PocketBooks will bring weak areas back here.'}</div>`});
+$('reviewShortcut').addEventListener('click',()=>$('startReview').click());
+
+$('saveNoteBtn').addEventListener('click',()=>{const t=$('noteInput').value.trim();if(!t)return;const c=activeClass();state.notes.unshift({id:Date.now(),text:t,source:c?.label||state.currentTitle,type:'note',important:false,classId:c?.id||null});if(c){c.notes=c.notes||[];c.notes.unshift({id:Date.now(),text})}$('noteInput').value='';renderNotes();renderClassDetail();scheduleSave();toast(`Note saved${c?' to '+c.label:''}`)});
+$('newNoteBtn').addEventListener('click',()=>$('noteInput').focus());
+document.querySelectorAll('[data-note-action]').forEach(b=>b.addEventListener('click',()=>toast(`${b.textContent} mode selected`)));
+function renderNotes(){
+  if(state.keyNotes.length)$('keyNotes').innerHTML=state.keyNotes.map(x=>`<div class="note"><b>Important</b><p>${escapeHtml(x)}</p></div>`).join('');
+  $('notesList').innerHTML=state.notes.length?state.notes.map(n=>`<div class="note"><div class="between"><b>${escapeHtml(n.source||'Note')}</b><span class="badge">${n.type}</span></div><p>${escapeHtml(n.text)}</p></div>`).join(''):'<div class="muted small">No notes yet.</div>';
+}
+function updateProgress(){$('streak').textContent=`${state.streak||1} day${state.streak===1?'':'s'}`;$('mastered').textContent=state.mastered||0;$('weakCount').textContent=state.weak?.length||0}
+
+function formatLiveClock(){
+  const now=new Date();
+  const time=now.toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
+  const date=now.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
+  $('liveTime').textContent=time;
+  $('liveDate').textContent=date;
+}
+
+function connectionLabel(){
+  const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(!navigator.onLine)return {icon:'○',text:'Offline',detail:'No internet connection'};
+  if(!c)return {icon:'●',text:'Online',detail:'Connected · network details unavailable'};
+  const type=c.type||'';
+  const effective=c.effectiveType||'';
+  const downlink=Number.isFinite(c.downlink)?`${c.downlink} Mbps`:'';
+  let text='Online';
+  if(type==='wifi')text='Wi‑Fi';
+  else if(type==='cellular')text='Cellular';
+  else if(type==='ethernet')text='Ethernet';
+  else if(effective)text=effective.toUpperCase();
+  const detail=[type&&type!=='unknown'?type:'',effective,downlink].filter(Boolean).join(' · ')||'Connected';
+  return {icon:'●',text,detail};
+}
+
+function updateNetworkStatus(){
+  const info=connectionLabel();
+  $('networkIcon').textContent=info.icon;
+  $('networkIcon').style.color=navigator.onLine?'var(--green)':'var(--red)';
+  $('networkText').textContent=info.text;
+  const battery=$('batteryText').textContent;
+  $('systemStatusText').textContent=`${info.text} · ${battery}`;
+  $('systemDetails').textContent=info.detail;
+}
+
+let batteryManager=null;
+async function setupBattery(){
+  if(!navigator.getBattery){
+    $('batteryText').textContent='🔋 unavailable';
+    updateNetworkStatus();
+    return;
+  }
+  try{
+    batteryManager=await navigator.getBattery();
+    const render=()=>{
+      const pct=Math.round((batteryManager.level||0)*100);
+      $('batteryText').textContent=`${batteryManager.charging?'⚡':'🔋'} ${pct}%`;
+      updateNetworkStatus();
+    };
+    render();
+    batteryManager.addEventListener('levelchange',render);
+    batteryManager.addEventListener('chargingchange',render);
+  }catch{
+    $('batteryText').textContent='🔋 unavailable';
+  }
+}
+
+function updateVisibilityStatus(){
+  const hidden=document.visibilityState!=='visible';
+  $('syncBadge').textContent=hidden?'PAUSED':'LIVE';
+  $('syncBadge').style.opacity=hidden?'.55':'1';
+}
+
+function updateRealtimeStatus(){
+  formatLiveClock();
+  updateNetworkStatus();
+}
+
+const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+conn?.addEventListener?.('change',updateNetworkStatus);
+window.addEventListener('online',()=>{updateNetworkStatus();toast('Back online')});
+window.addEventListener('offline',()=>{updateNetworkStatus();toast('You are offline')});
+document.addEventListener('visibilitychange',updateVisibilityStatus);
+
+setInterval(formatLiveClock,1000);
+setInterval(updateNetworkStatus,5000);
+formatLiveClock();
+updateNetworkStatus();
+updateVisibilityStatus();
+setupBattery();
+
+
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+restore();renderLibrary();renderNotes();updateProgress();renderClasses();
+</script>
+</body>
+</html>
